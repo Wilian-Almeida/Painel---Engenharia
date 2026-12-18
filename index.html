@@ -230,16 +230,18 @@ el('settings').onsubmit=e=>{
  clearTimeout(messageTimer);
  messageTimer=setTimeout(()=>el('notice').textContent='',4500);
 };
+// Horários de Brasília. Transição gradual nos 15 minutos anteriores a cada marco.
+const nightColors=['#071324','#10233b','#314561',0,0];
+const dawnColors=['#152c48','#473d54','#ffb471',1,.84];
+const dayColors=['#143a5c','#2e5977','#b1ced8',0,1];
+const duskColors=['#142538','#433546','#ff8341',1,.9];
 const palette=[
-[0,'#071324','#10233b','#314561',0,0],
-[5,'#071324','#10233b','#314561',0,0],
-[6,'#152c48','#473d54','#ffb471',1,.84],
-[7,'#103353','#285275','#98bed1',0,1],
-[12,'#143a5c','#2e5977','#b1ced8',0,1],
-[17,'#103353','#285275','#98bed1',0,1],
-[18,'#142538','#433546','#ff8341',1,.9],
-[19,'#071324','#10233b','#314561',0,0],
-[24,'#071324','#10233b','#314561',0,0]];
+[0,...nightColors],
+[5+45/60,...nightColors],[6,...dawnColors],
+[8+45/60,...dawnColors],[9,...dayColors],
+[16+15/60,...dayColors],[16+30/60,...duskColors],
+[18+5/60,...duskColors],[18+20/60,...nightColors],
+[24,...nightColors]];
 let previousMinute=-1;
 function scene(now){
  const m=Math.floor(now/60000);
@@ -256,7 +258,7 @@ function scene(now){
  const day=mix(a[5],b[5]);
  style.setProperty('--exposure',.66+.34*day);style.setProperty('--day',day);style.setProperty('--night',1-day);
  style.setProperty('--warm',mix(a[4],b[4]));
- el('sunOrb').setAttribute('transform','translate(944 '+(205-159*Math.sin(Math.PI*(h-5)/14))+')');
+ el('sunOrb').setAttribute('transform','translate(944 '+(205-159*Math.sin(Math.PI*Math.max(0,Math.min(1,(h-6)/(18+20/60-6)))))+')');
 }
 function tick(now){
  scene(now);
